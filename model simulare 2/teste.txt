@@ -1,0 +1,10 @@
+1,2026-11-20,Bober,checkup,50
+2,2026-11-25,Garbowski,vaccine,30
+3,2026-10-22,Garbowski,vaccine,20
+4,2026-12-19,Gato,vaccine, 30
+5,2026-10-02,Garbowski,anti-parasite,50
+6,2026-12-11,Bober,checkup,20
+7,2027-01-01,Gato,checkup,10
+8,2027-02-01,Gato,checkup,15
+9,2027-05-06,Miguel,vaccine,20
+10,2027-06-06,Miguel,checkup,10

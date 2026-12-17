@@ -191,25 +191,33 @@ class Service_participare:
                 rez.append(i)
         return rez
 
-    def lista_evenimente(self, person_id):
+    def lista_evenimente(self, lista:list):
         """
-        functie care returneaza lista de evenimente la care participa o persoana dupa id
+        functie recursiva care returneaza lista de evenimente la care participa o persoana dupa id
         :param: person_id - idul unei persoane
         :pre conitii: id valid
         :post conditii:
         :return: lista de evenimente
         """
-        lista = self.__repo_participare.get_participari(person_id)
-        rez = []
-        for i in lista:
-            rez.append(self.__repo_evenimente.cautare(i.get_eveniment()))
-        return rez
+        if len(lista) == 0:
+            return []
+        eveniment_curent = self.__repo_evenimente.cautare(lista[0].get_eveniment())
+        return [eveniment_curent] + self.lista_eveniment(lista[1:])
 
     def sort_descriere(self, person_id):
         """
         functie care sorteaza lista de evenimente dupa descriere si data
         """
-        return sorted(self.lista_evenimente(person_id), key = lambda item: (item.get_descriere(), item.get_data()))
+        """
+        analiza complexitate:
+        Caz favorabil
+        Lista este deja sortata: O(n)
+
+        Caz nefavorabil = Caz mediu:
+        O(n * log n)
+        """
+        lista = self.__repo_participare.get_participari(person_id)
+        return sorted(self.lista_evenimente(lista), key = lambda item: (item.get_descriere(), item.get_data()))
 
     def create_dict_persoane(self):
         """
@@ -218,7 +226,8 @@ class Service_participare:
         lista = self.__repo_persoane.get_all_keys()
         numar = {}
         for i in lista:
-            numar[i] = len(self.lista_evenimente(i))
+            even = self.__repo_participare.get_participari(i)
+            numar[i] = len(self.lista_evenimente(even))
         return numar
 
     def get_max(self):
@@ -230,35 +239,37 @@ class Service_participare:
         egal = {k: v for k, v in scor.items() if v == max_scor}
         return egal
 
-    def lista_persoane(self, eveniment_id):
+    def lista_persoane(self, lista:list):
         """
-        functie care returneaza lista de persoane care participa la un eveniment dupa id
+        functie recursiva care returneaza lista de persoane care participa la un eveniment dupa id
         :param: eveniment_id - idul unui eveniment
         :pre conitii: id valid
         :post conditii:
         :return: lista de persoane
         """
-        lista = self.__repo_participare.get_participanti(eveniment_id)
-        rez = []
-        for i in lista:
-            rez.append(self.__repo_persoane.cautare(i.get_persoana()))
-        return rez
-
+        if len(lista) == 0:
+            return []
+        persoana_curenta = self.__repo_persoane.cautare(lista[0].get_persoana())
+        return [persoana_curenta] + self.lista_persoane(lista[1:])
+        
     def create_dict_evenimente(self):
         """
         functie care creeaza un dictionar in care cheia este idul unui eveniment iar valoarea numarul persoanelor care participa la acel eveniment
         """        
         lista = self.__repo_evenimente.get_all_keys()
         numar = {}
+        rez = []
         for i in lista:
-            numar[i] = len(self.lista_persoane(i))
+            pers = self.__repo_participare.get_participanti(i)
+            numar[i] = len(self.lista_persoane(pers))
         return numar
 
     def sort_nume(self, eveniment_id):
         """
         functie care sorteaza lista de persoane dupa nume
         """
-        return sorted(self.lista_persoane(eveniment_id), key = lambda item: item.get_nume())
+        lista = self.__repo_participare.get_participanti(eveniment_id)
+        return self.selection_sort(self.lista_persoane(lista), key = lambda item: (item.get_nume(), item.get_id()))
 
     def sorted_evenimente(self):
         """
@@ -267,3 +278,49 @@ class Service_participare:
         lista = self.create_dict_evenimente()
         lista = {k: v for k, v in sorted(lista.items(), key = lambda item: item[1])}
         return dict(islice(lista.items(), len(lista)//5))
+
+    def selection_sort(self, lista:list, key = lambda x:x):
+        """
+        functie care sorteaza elementele unei liste
+        :param: lista -  o lista de elemente
+        :pre conitii:
+        :post conditii:
+        :return: lista ordonata crescator (lista[0] < lista[1] ...)
+        """
+        for i in range(0,len(lista)-1):
+            for j in range(i+1,len(lista)):
+                if key(lista[j])<key(lista[i]):
+                    lista[i],lista[j] = lista[j],lista[i]
+        return lista
+
+def cocktailSort(self, a:list, key =lambda x:x):
+    """
+    functie care sorteaza o lista
+    :param: a - o lista
+    :pre conditii:
+    :post conditii:
+    :return: lista sortata crescator
+    """
+    n = len(a)
+    swapped = True
+    start = 0
+    end = n-1
+    while (swapped==True):
+
+        swapped = False
+        for i in range (start, end):
+            if (key(a[i]) > key(a[i+1])) :
+                a[i], a[i+1]= a[i+1], a[i]
+                swapped=True
+
+        if (swapped==False):
+            break
+        swapped = False
+
+        end = end-1
+
+        for i in range(end-1, start-1,-1):
+            if (key(a[i]) > key(a[i+1])):
+                a[i], a[i+1] = a[i+1], a[i]
+                swapped = True
+        start = start+1
